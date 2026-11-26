@@ -47,7 +47,7 @@ notebooks/
 Run the notebooks in this order (each one writes its result to `data/`):
 
 1. **Extraction** (`notebooks/extraction/`, needs the raw model output and forcing)
-   - `Winds_NHUS_extraction` → `winds_NHUS.nc`
+   - `Winds_NHUS_extraction` → `winds_ERA5_uv_native.nc`, `winds_NHUS.nc`
    - `WMLD_MLD_extraction` → `W_mld_Croco.nc`, `MLD.nc`
    - `Nitrogen_MLD_extraction` → `Nitrogen.nc`
    - `SST_SSH_extraction` → `SST.nc`, `SSH.nc`
@@ -95,7 +95,8 @@ stamps are month-start (`days since 1980-01-01`) or month-end (`days since 1980-
 
 | File | Content | Produced by |
 |---|---|---|
-| `winds_NHUS.nc` | monthly ERA5 forcing winds `u10`, `v10` on the model grid (no interpolation) | `extraction/Winds_NHUS_extraction` |
+| `winds_ERA5_uv_native.nc` | monthly ERA5 forcing winds `uwnd` (u-points) and `vwnd` (v-points) on the native CROCO grid, land values included; the winds read by `CUTI_BEUTI` | `extraction/Winds_NHUS_extraction` |
+| `winds_NHUS.nc` | the same winds stored on the rho index grid (`u10`, `v10`, no interpolation), land = NaN; used by `Ek_T` and `Winds_Ekman_pumping` | `extraction/Winds_NHUS_extraction` |
 | `Ekman_pumping.nc` | Ekman pumping from the wind-stress curl (m s⁻¹) | `extraction/Winds_Ekman_pumping` |
 | `Winds_components_Lu.nc` | alongshore wind and stress, cross-shore Ekman transport `U_ek_cross` (Ek<sub>T</sub>), Ekman pumping and layer depth in coastal strips | `indices/Ek_T` |
 | `CUTI_BEUTI_HR_L_C.nc` | CUTI, U<sub>Ek</sub>, U<sub>geo</sub>, BEUTI, N<sub>MLD</sub> and W<sub>MLD</sub> per grid row, per metre of coastline | `indices/CUTI_BEUTI` |
