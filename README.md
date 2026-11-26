@@ -14,7 +14,9 @@ Humboldt Current System off Peru (5–16°S, monthly, 1980–2015). The indices 
 | **CUI** | SST-based Coastal Upwelling Index (offshore minus coastal SST) | `notebooks/indices/CUI.ipynb` |
 | Chl-a | modelled surface chlorophyll, used as a biological response | `notebooks/indices/Chlorophyll.ipynb` |
 
-Transport-type indices are expressed **per metre of coastline** (m² s⁻¹) in a 111 km coastal band.
+All fields are averaged over the same **109 km coastal band** (12 grid cells of 1/12° from the coast at
+every latitude between 5°S and 16°S), and transport-type indices are expressed **per metre of
+coastline** (m² s⁻¹).
 
 ## Model and forcing
 
@@ -106,9 +108,9 @@ stamps are month-start (`days since 1980-01-01`) or month-end (`days since 1980-
 |---|---|
 | `rossrad.dat` | first-baroclinic Rossby radius atlas, Chelton, deSzoeke, Schlax, El Naggar & Siwertz (1998), *J. Phys. Oceanogr.* 28, 433–460 |
 | `distance2coast.mat` | distance to the nearest coastline, Climate Data Toolbox (Greene et al., 2019, *G-cubed*), `dist2coast` |
-| `BK111km.kml`, `BK150km.kml`, `BK500km.kml`, `BK600km.kml` | coastal band polygons at 111, 150, 500 and 600 km from the coast |
+| `BK500km.kml`, `BK600km.kml` | polygons 500 and 600 km from the coast; the area between them is the offshore reference band of CUI |
 | `Rossby_radius_and_X.nc` | the two products above on the model grid (`extraction/Rossby_radius_and_X`) |
-| `coastal_boundaries.nc` | coastal and offshore edges of the 111 km band (`Methods_plots`) |
+| `coastal_boundaries.nc` | coastal and offshore edges of the 109 km band (`Methods_plots`) |
 
 ## Analysis notebooks
 
@@ -130,9 +132,10 @@ stamps are month-start (`days since 1980-01-01`) or month-end (`days since 1980-
 - **W<sub>MLD</sub>** is the model w taken on the rho level nearest to the KPP boundary-layer depth
   (`hbl`), not a vertical interpolation.
 - **Chlorophyll** is not a state variable of BioEBUS; it is derived from small and large
-  phytoplankton nitrogen as `chla = 1.59 · 0.020 · (SPHYTO + LPHYTO) · 6.625 · 12`
-  (θ = 0.020 mg Chl mg C⁻¹, C:N = 6.625, 12 mg C mmol C⁻¹). The factor 1.59 is an additional
-  constant scaling; it changes absolute values but not correlations or relative anomalies.
+  phytoplankton nitrogen with the standard Chl/N ratio of Gutknecht et al. (2013, *Biogeosciences*
+  10, 3559, Eq. 30), `[Chla] = 1.59 · γ · [P]`, using γ = 1 (γ is not saved by the model):
+  `chla = 0.020 · 6.625 · 12 · (SPHYTO + LPHYTO) = 1.59 · (SPHYTO + LPHYTO)` mg Chl m⁻³
+  (θ = 0.020 mg Chl mg C⁻¹, C:N = 6.625, 12 mg C mmol C⁻¹).
 - `Heat_budget.nc`: the horizontal-mixing term `hmix` is not provided (all NaN); the remaining terms
   close the budget (`rate = forc + xadv + yadv + vadv + vmix + entr`).
 
