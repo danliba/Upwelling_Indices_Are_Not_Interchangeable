@@ -6,11 +6,14 @@ science, the data files and which notebook produces which file.
 
 ## Rules for the agent
 
-- Change only **file paths** (and, if asked, the data-loading loop described in section 4). Do not
-  change calculations, constants, masks, the 109 km band or figures unless the user asks.
+The GitHub repository and the Zenodo archive differ only in folder structure (the repository keeps
+the data in a `data/` folder, the archive keeps everything in one folder), so the only adaptation
+needed is the folder prefix of the input paths (section 2) which is done by this Agent.
+
+- Change only that prefix (and, if asked, the data-loading loop described in section 4). Leave the
+  calculations, constants, masks, the 109 km band and the figures as they are unless the user asks.
 - Edit notebooks as JSON, **code cells only**, and keep the existing outputs.
 - Tell the user before overwriting any `.nc` file. Ask before downloading large data.
-- After editing, report which notebooks and how many lines you changed.
 
 ## 1. Detect which layout you are in
 
@@ -19,7 +22,7 @@ The code exists in two layouts. **Check first, then act:**
 | Layout | How to recognise it | What to do |
 |---|---|---|
 | **A. Zenodo archive (flat)** | the notebooks (`*.ipynb`) and the data files (`*.nc`, e.g. `W_mld_Croco.nc`, `croco_avg_Y1980M01.nc`) are in the **same folder**; there is no `data/` folder | rewrite the paths (section 2) |
-| **B. GitHub repository / author's HPC** | a `data/` folder next to `notebooks/`; notebooks in `notebooks/`, `notebooks/indices/`, `notebooks/extraction/` | **change nothing**: the paths are already correct |
+| **B. GitHub repository** | a `data/` folder next to `notebooks/`; notebooks in `notebooks/`, `notebooks/indices/`, `notebooks/extraction/` | **change nothing**: the paths are already correct |
 
 ## 2. Layout A: point every notebook to its own folder
 
@@ -49,7 +52,7 @@ for f in sorted(glob.glob('*.ipynb')):
         print(f, n, 'lines')
 ```
 
-Expected: about 93 lines in ~28 notebooks. Then check that no code cell still contains `../`
+Then check that no code cell still contains `../`
 (e.g. `grep -l '\.\./' *.ipynb` should only match markdown or comments) and that the key inputs exist:
 `ls W_mld_Croco.nc croco_avg_Y1980M01.nc winds_ERA5_uv_native.nc CUTI_BEUTI_HR_L_C.nc`.
 
@@ -71,13 +74,7 @@ the model output.
 | indices: `Ek_T`, `CUTI_BEUTI`, `AV`, `CUI` | **yes**; order: `Ek_T` → `CUTI_BEUTI` → `AV`; `CUI` any time |
 | extraction: `Winds_Ekman_pumping`, `Rossby_radius_and_X`, `Heat_budget_to_netcdf` | **yes** |
 | `Chlorophyll`, `SST_SSH_extraction` | only with the GEOMAR model archive (section 4) |
-| `Chl_section_EN`, `Temp_section_EN`, `DIN_section_EN`, `WMLD_MLD_extraction`, `Nitrogen_MLD_extraction`, `UV_velocities_extraction`, `UV_0_mld_extraction`, `Temp_mld_extraction`, `Heat_budget_ML_offline`, `Coastal_box_volume_budget`, `Winds_NHUS_extraction` | **no**: they read the full monthly model output (`w`, `hbl`, `u`, `v`, `NO3/NO2/NH4`, `hel`, the `croco_dia_avg` diagnostics) or the ERA5 forcing, which are not public. They document how the archived files were made; their outputs are in the archive. |
-
-These notebooks keep absolute paths to the author's HPC; leave them unless the user has the data:
-`/gxfs_work/geomar/smomw662/NHCS/hincast_1980-2015/` (monthly `croco_avg_Y{yyyy}M{mm}.nc`),
-`/nfs/ceph_geomar/smomw398/CROCO_BioEBUS_1980_2015/OUTPUT/` (`croco_avg`, `croco_dia_avg`),
-`/gxfs_work/geomar/smomw662/NHCS/Winds_input/hindcast_1980_2015/INPUT/` (ERA5 monthly means), and in
-`Coastal_box_volume_budget` the folders `NB` / `MON` for four files that are not distributed.
+| `Chl_section_EN`, `Temp_section_EN`, `DIN_section_EN`, `WMLD_MLD_extraction`, `Nitrogen_MLD_extraction`, `UV_velocities_extraction`, `UV_0_mld_extraction`, `Temp_mld_extraction`, `Heat_budget_ML_offline`, `Coastal_box_volume_budget`, `Winds_NHUS_extraction` | **no**: they read the full monthly model output (`w`, `hbl`, `u`, `v`, `NO3/NO2/NH4`, `hel`, the `croco_dia_avg` diagnostics) or the ERA5 forcing. They document how the archived files were made; their outputs are in the archive. |
 
 ## 4. Rebuilding chlorophyll or SST/SSH from the GEOMAR model archive (optional)
 
