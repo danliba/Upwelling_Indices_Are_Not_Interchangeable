@@ -67,8 +67,14 @@ All notebooks were written for Python 3.12 with `xarray`, `numpy`, `pandas`, `sc
 
 ## Data
 
-The `data/` folder (~19 GB) is ignored by Git and archived separately on Zenodo
-(**DOI: to be added**). All NetCDF files carry units, long names and the notebook that created them
+The `data/` folder (~21 GB) is ignored by Git and archived separately on Zenodo
+(**DOI: to be added**). In the Zenodo archive the notebooks and the data files are all in one
+folder, so the notebook paths (`../data/…`, `../../data/…`) must point to `./` there; this repository
+keeps the `data/` layout. [`AGENTS.md`](AGENTS.md) contains step-by-step instructions (for an AI coding
+assistant or a person) to make that change, lists which notebooks run from the archived files alone,
+and explains how to rebuild the chlorophyll and SST/SSH files from the CROCO-BioEBUS model output
+published on the
+[GEOMAR data portal](https://data.geomar.de/downloads/20.500.12085/080de7df-2dcb-46b2-96dd-1743d588c698/submission/CROCO_BioEBUS_1980-2015/hindcast/). All NetCDF files carry units, long names and the notebook that created them
 (`created_by` attribute). Time is monthly, 1980-01 to 2015-12 (432 steps); depending on the file the
 stamps are month-start (`days since 1980-01-01`) or month-end (`days since 1980-01-31`).
 
